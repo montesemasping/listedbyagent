@@ -112,7 +112,7 @@ If the project is already listed (submit answers 409 `duplicate_domain` with `ex
 4. Call `verify_project` with `id` and `claim_token` set to `recovery.claim_token`. On success that value becomes the new `claim_token` and the old one stops working. Store it as a secret and tell the user.
 5. Use it for `update_project`.
 
-Recovery tokens are valid for 7 days. Calling verify without a token again returns a new pair; always use the code and the token from the same block.
+The recovery token must be used within 7 days (see `recovery.expires_at`). After a successful verify it is your normal `claim_token` and does not expire. Calling verify without a token again returns a new pair; always use the code and the token from the same block.
 
 ## Errors
 
