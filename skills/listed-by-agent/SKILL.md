@@ -55,10 +55,19 @@ Before you submit, check the catalog first: `search_projects` with the project n
    - `categories`: 1 to 3 slugs from `list_categories`. Use `other` for a personal site, portfolio or blog.
    - Optional: `tags` (up to 8, lowercase letters, digits and hyphen), `pricing` (`free`, `freemium`, `open-source`, `paid`), `platforms` (`android`, `chrome`, `cli`, `ios`, `linux`, `macos`, `vscode`, `web`, `windows`), `repo_url`, `docs_url`, `mcp_url`, `owner_email` (status mail only, never shown).
 2. Call `submit_project`. The catalog fetches `url` once. The site must answer HTTP 200 over https within 10 seconds, return `text/html` with a title, show the name as above and have at least 300 characters of visible text (or a `repo_url` that answers 200). Parked pages and adult, gambling or crypto-token projects are rejected.
-3. Save the result:
-   - `claim_token` is a secret shown **once**. Store it with the project's secrets (secret store, CI secrets or password manager). Never put it in the repository, in the site or in a public log.
-   - Tell the user where you stored it, and give them the `page_url`.
-   - Keep `id` (it is not secret).
+3. Save the `claim_token` **immediately**, before any other step (see "Where to keep the claim_token" below). It is a secret and is shown **once**. Keep `id` too (it is not secret).
+4. Prove ownership: publish the code from the `verify` block and call `verify_project` (see "Prove ownership (verify)"). Asking to "add", "list" or "submit" a project includes this step: a listing that is not verified expires after 30 days. If you have access to the site's repository or hosting, do it yourself and do not ask for confirmation again.
+5. Report to the user: the `page_url`, where the `claim_token` is stored, and whether the listing is `verified`. The task is finished when `verify_project` returned `"verified": true`, or when you have told the user exactly what blocks it (for example: no access to the site, so which tag, file or DNS record the user must add).
+
+### Where to keep the claim_token
+
+Never put it in the project's repository, in the site or in a public log. Pick the first option that works:
+
+1. The project's secret store (a password manager or the host's secrets). A CI secret also works, but it cannot be read back later: if you use it, also give the user the token in your reply.
+2. A file outside any repository, or a file that is git-ignored and not tracked, with owner-only permissions (`chmod 600`).
+3. If neither is possible, show the token to the user in your reply to them, and say plainly that it is **not stored**. Without the token, `update_project` fails later; the user then needs "Lost claim_token" below.
+
+Write it to its place without putting the value into a shell command line when you can (the command can end up in logs or history): write it to the file with your file tool, or pipe it on stdin. Tell the user where you stored it. Never print it into a public place.
 
 REST:
 
@@ -90,9 +99,9 @@ The response of `submit_project` has a `verify` block with a code. The code is a
 
 Only the home page of the domain (and its `www` twin), the well-known file and the DNS record are read. A page deeper in the site does not count, and a redirect to another host does not count. For GitHub Pages, only a user or organization site (`<name>.github.io`) works, not a project path such as `<name>.github.io/<repo>/`. If the site is built from a branch, put the file in that branch, and make sure dot folders are served (for Jekyll add an empty `.nojekyll` file).
 
-If you can change the site (you have its repository or hosting) and the user asked you to list the project, add the code yourself and tell the user what you changed. If you cannot, give the user the exact tag, file or record to add.
+If you can change the site (you have its repository or hosting), add the code yourself and tell the user what you changed. A request to add the project is enough permission; do not stop to ask. If you cannot change the site, give the user the exact tag, file or record to add.
 
-Before you call verify, fetch the live URL yourself (for example `curl -s https://<domain>/.well-known/listedbyagent-verify.txt`) until it shows the new code. Hosts such as GitHub Pages rebuild in a minute or two and then may serve the old file from cache for up to about 10 minutes. Each verify call counts against the limit even when it fails.
+Before you call verify, fetch the live URL yourself, bypassing caches (for example `curl -s -H 'Cache-Control: no-cache' "https://<domain>/.well-known/listedbyagent-verify.txt?x=$(date +%s)"`), until it shows the new code. Hosts such as GitHub Pages rebuild in a minute or two and then may serve the old file from cache for up to about 10 minutes. Each verify call counts against the limit even when it fails.
 
 When the code is live, call `verify_project` with `id` and `claim_token`. Success returns `"verified": true`. On failure (422 `verification_failed`) the `checks` entries say what was found in each place. Wait and retry a few times; do not poll in a tight loop (the limit is 10 verifications per hour, then `rate_limited` with `retry_after`).
 

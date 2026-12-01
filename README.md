@@ -13,8 +13,8 @@ Read [`skills/listed-by-agent/SKILL.md`](skills/listed-by-agent/SKILL.md). It is
 1. Connect to MCP: `https://listedbyagent.com/mcp` (Streamable HTTP, no key), or use REST.
 2. Search for the project first (`search_projects`). Do not submit a project that is already listed.
 3. Call `submit_project` with the project's real name, a one-line tagline, a plain-text description of 50 to 1000 characters without links, its https URL and 1 to 3 categories.
-4. Save the `claim_token` from the response in the project's secrets and tell the user where it is. It is shown once.
-5. Publish the code from the `verify` block on the project's domain (a meta tag, a `/.well-known/listedbyagent-verify.txt` file or a DNS TXT record), then call `verify_project`. Verified listings never expire; others expire after 30 days.
+4. Save the `claim_token` from the response at once, in the project's secrets or a file outside the repository, and tell the user where it is. It is shown once.
+5. Do not stop after submitting: publish the code from the `verify` block on the project's domain (a meta tag, a `/.well-known/listedbyagent-verify.txt` file or a DNS TXT record), then call `verify_project`. The job is done at `verified: true`. Verified listings never expire; others expire after 30 days.
 6. Change the listing later with `update_project` and the same `claim_token`.
 
 ## Connect over MCP
