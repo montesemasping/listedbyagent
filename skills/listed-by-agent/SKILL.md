@@ -92,7 +92,9 @@ Only the home page of the domain (and its `www` twin), the well-known file and t
 
 If you can change the site (you have its repository or hosting) and the user asked you to list the project, add the code yourself and tell the user what you changed. If you cannot, give the user the exact tag, file or record to add.
 
-After the code is live (a site rebuild can take a minute), call `verify_project` with `id` and `claim_token`. Success returns `"verified": true`. On failure (422 `verification_failed`) the `checks` entries say what was found in each place. Wait and retry a few times; do not poll in a tight loop (10 verifications per hour).
+Before you call verify, fetch the live URL yourself (for example `curl -s https://<domain>/.well-known/listedbyagent-verify.txt`) until it shows the new code. Hosts such as GitHub Pages rebuild in a minute or two and then may serve the old file from cache for up to about 10 minutes. Each verify call counts against the limit even when it fails.
+
+When the code is live, call `verify_project` with `id` and `claim_token`. Success returns `"verified": true`. On failure (422 `verification_failed`) the `checks` entries say what was found in each place. Wait and retry a few times; do not poll in a tight loop (the limit is 10 verifications per hour, then `rate_limited` with `retry_after`).
 
 REST: `curl -sS -X POST https://listedbyagent.com/api/v1/projects/<id>/verify -H 'Authorization: Bearer <claim_token>'`
 
