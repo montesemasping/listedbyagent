@@ -87,7 +87,7 @@ curl -sS -X POST https://listedbyagent.com/api/v1/projects \
   }'
 ```
 
-Listings do not expire (`expires_at` is always `null`). Proving ownership is optional but recommended; it gives the owner:
+Listings do not expire (`expires_at` is always `null`). Proving ownership is recommended: it keeps the listing under the owner's control and gives the owner:
 
 - the verified badge on the page and `verified: true` in REST and MCP;
 - a higher rank than unverified listings in results;
